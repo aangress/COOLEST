@@ -112,11 +112,6 @@ class LensingEntityList(list, APIBaseObject):
                             if param.id == param_id:
                                 return param
         # if the following line is reached, then no ID has been found
-        # check multiplane betas
-        for b in getattr(self, 'multiplane_betas', []):
-            bp = getattr(b, 'beta', None)
-            if isinstance(bp, Parameter) and bp.id == param_id:
-                return bp
         return None
         #raise ValueError("Parameter with ID '{param_id}' not found in any lensing entity.")
 

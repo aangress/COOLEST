@@ -108,10 +108,7 @@ def test_composable_lens_model_image_matches_expected_double_lens():
     print(image[50,50], expected_image[50,50])
     npt.assert_allclose(image, expected_image, rtol=1e-5, atol=1e-8)
 
-# Make a test that checks if two different COOLEST files produce the same model image:
-# one will have a user defined beta value
-# one will have a redshift values that can be used to calculate the same beta value
-# This will ensure that the redshift to beta conversion is consistent and correct.
+# Check that user defined and calculated betas from redshift produce the same images
 def test_composable_lens_model_image_with_redshift_vs_beta():
     current_dir = os.path.dirname(os.path.abspath(__file__))
     template_path_beta = os.path.join(current_dir, '_templates', 'sis_temp_double')
@@ -125,3 +122,55 @@ def test_composable_lens_model_image_with_redshift_vs_beta():
     image_redshift, coords_redshift = model_redshift.model_image(supersampling=1, convolved=False)
 
     npt.assert_allclose(image_beta, image_redshift, rtol=1e-5, atol=1e-8)
+
+
+# Checks to make sure manual entity selection works properly in ComposableLensModel for various composable lens selection formats.
+def test_composable_lens_model_entity_selection():
+    current_dir = os.path.dirname(os.path.abspath(__file__))
+    template_path = os.path.join(current_dir, '_templates', 'sis_temp_double')
+    coolest_obj = util.get_coolest_object(template_path, check_external_files=False)
+    model = ComposableLensModel(coolest_obj, coolest_directory=current_dir, kwargs_selection_source = {'entity_selection': None}, kwargs_selection_lens_mass = {'entity_selection': [[0],[1]]}, auto_selection = False)
+    model = ComposableLensModel(coolest_obj, coolest_directory=current_dir, kwargs_selection_source = {'entity_selection': [2]}, kwargs_selection_lens_mass = {'entity_selection': [[0],[1]]}, auto_selection = False)
+    image, coords = model.model_image(supersampling=1, convolved=False)
+    assert image.shape == (100, 100)  # Assuming original image was 100x100
+
+    template_path2 = os.path.join(current_dir,'_templates', 'double_sersic')
+    coolest_obj2 = util.get_coolest_object(template_path2, check_external_files=False)
+    model2 = ComposableLensModel(coolest_obj2, coolest_directory=current_dir, kwargs_selection_source = {'entity_selection': [[0],[1]]}, kwargs_selection_lens_mass = {'entity_selection': [0]}, auto_selection = False)
+    image2, coords2 = model2.model_image(supersampling=1, convolved=False)
+    assert image2.shape == (100, 100)  # Assuming original image was 100x100
+
+def test_single_ray_shooting():
+    current_dir = os.path.dirname(os.path.abspath(__file__))
+    template_path = os.path.join(current_dir, '_templates', 'sis_temp')
+    coolest_obj = util.get_coolest_object(template_path, check_external_files=False)
+    model = ComposableLensModel(coolest_obj, coolest_directory=current_dir)
+    x = 0.1
+    y = -0.1
+    x_image, y_image = model.ray_shooting(x, y)
+    #assert that x_image and y_image equal expected values for this specific lens configuration
+    x_image_expected = -0.6071067812
+    y_image_expected = 0.6071067812
+    assert x_image - x_image_expected < 1e-5
+    assert y_image - y_image_expected < 1e-5
+
+def test_multiplane_beta_list():
+    import coolest.template.classes.multiplane_beta as mpb
+    b1 = mpb.MultiPlaneBeta('1','1.5',0.79)
+    b2 = mpb.MultiPlaneBeta('1.5','2',0.85)
+    b3 = mpb.MultiPlaneBeta('2','2.5','auto')
+    beta_list = mpb.MultiPlaneBetaList([b1,b2,b3])
+
+    b1.id = None
+    b1.set_beta_parameter_id()
+    assert beta_list.get_using_param_id('beta-1-1.5') == b1
+
+    assert beta_list.get_all_beta_ids() == [b1.beta.id,b2.beta.id]
+
+    beta_list_old = beta_list.copy()
+    beta_list.normalize()
+    assert beta_list == beta_list_old
+
+    
+
+

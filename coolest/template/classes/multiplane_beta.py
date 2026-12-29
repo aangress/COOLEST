@@ -36,13 +36,12 @@ class MultiPlaneBeta(APIBaseObject):
         self.to_id = to_id
         # wrap numeric betas into Parameter instances so they behave like other params
         if isinstance(beta, (int, float)):
-            p = Parameter(documentation=f"beta {from_id}->{to_id}", point_estimate=beta)
+            p = Parameter(documentation=f"beta {from_id}->{to_id}", point_estimate=beta, fixed = True)
             p.id = f"beta-{from_id}-{to_id}"
             self.beta = p
         elif isinstance(beta, Parameter):
             # ensure id is set
-            if beta.id is None:
-                beta.id = f"beta-{from_id}-{to_id}"
+            beta.id = f"beta-{from_id}-{to_id}"
             self.beta = beta
             beta.latex_str = f"$\\beta-{from_id}-{to_id}$"
         else:
@@ -114,13 +113,13 @@ class MultiPlaneBetaList(list, APIBaseObject):
         param_id_list
             List of parameter ids corresponding to the betas in the list
         """
-        param_id_list = [b.beta.id for b in self]
+        param_id_list = [b.beta.id for b in self if isinstance(b.beta, Parameter)]
         return param_id_list
 
     def normalize(self):
         """Ensure all beta entries have their parameter IDs set."""
         for b in self:
-            if hasattr(b, 'set_beta_parameter_id'):
+            if isinstance(b.beta, Parameter):
                 b.set_beta_parameter_id()
 
     def resolve_beta(self, from_id, to_id, lensing_entities, cosmology):
