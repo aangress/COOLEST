@@ -69,8 +69,8 @@ class Gaussian(AnalyticalProfile):
 
     This profile is described by the following parameters:
     
-    - 'I': Central intensity amplitude
-    - 'sigma': Standard deviation of the Gaussian
+    - 'I': Peak central surface brightness
+    - 'sigma': Standard deviation of the Gaussian along the major axis
     - 'q': Axis ratio
     - 'phi': position angle
     - 'center_x': position along the x coordinate
@@ -79,10 +79,10 @@ class Gaussian(AnalyticalProfile):
     
     def __init__(self):
         parameters = {
-            'I': LinearParameter("Central intensity amplitude",
+            'I': LinearParameter("Peak central surface brightness",
                             DefinitionRange(min_value=0.0),
                             latex_str=r"$I_0$"),
-            'sigma': NonLinearParameter("Standard deviation of the Gaussian",
+            'sigma': NonLinearParameter("Standard deviation of the Gaussian along the major axis",
                                DefinitionRange(min_value=0.0),
                                latex_str=r"$\sigma$"),
             'q': NonLinearParameter("Axis ratio",
@@ -107,7 +107,7 @@ class MultiGaussianExpansion(AnalyticalProfile):
     
     This profile is described by the following parameters:
     
-    - 'I': Central intensity amplitude for a component Gaussian
+    - 'I': Peak central surface brightness for a component Gaussian
     - 'sigma': Standard deviation/width of each component Gaussian
     - 'q': Shared axis ratio of the set of Gaussians
     - 'phi': Shared position angle of the set of Gaussians
@@ -117,10 +117,10 @@ class MultiGaussianExpansion(AnalyticalProfile):
     
     def __init__(self):
         parameters = {
-            'I': LinearParameterSet("Set of central intensity amplitudes",
+            'I': LinearParameterSet("Set of central surface brightness amplitudes",
                             DefinitionRange(min_value=0.0),
                             latex_str=r"$I_0$"),
-            'sigma': NonLinearParameterSet("Standard deviation/width of each component Gaussian",
+            'sigma': NonLinearParameterSet("Standard deviation/width of each component Gaussian along the major axis",
                                DefinitionRange(min_value=0.0),
                                latex_str=r"$\sigma$"),
             'q': NonLinearParameter("Shared axis ratio of the set of Gaussians",
