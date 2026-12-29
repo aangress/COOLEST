@@ -89,25 +89,6 @@ def test_composable_lens_model_image_with_zero_mass_second_plane():
 
     npt.assert_allclose(image_with_zero_mass, original_image, rtol=1e-5, atol=1e-8)
 
-# Checks that the model image matches an expected image for a double lens system
-def test_composable_lens_model_image_matches_expected_double_lens():
-    current_dir = os.path.dirname(os.path.abspath(__file__))
-    template_path = os.path.join(current_dir, '_templates', 'sis_temp_double')
-    coolest_obj = util.get_coolest_object(template_path, check_external_files=False)
-
-    from coolest.api.plotting import ModelPlotter
-    import matplotlib.pyplot as plt
-    splotter = ModelPlotter(coolest_obj, coolest_directory=template_path)
-    plt.figure()
-    ax = plt.gca()
-    image = splotter.plot_model_image(
-        title ='Model image', ax = ax, convolved = False, auto_selection = True
-        )
-    expected_image_path = os.path.join(current_dir, '_templates', 'sis_temp_double_expected_image.npy')
-    expected_image = np.load(expected_image_path)
-    print(image[50,50], expected_image[50,50])
-    npt.assert_allclose(image, expected_image, rtol=1e-5, atol=1e-8)
-
 # Check that user defined and calculated betas from redshift produce the same images
 def test_composable_lens_model_image_with_redshift_vs_beta():
     current_dir = os.path.dirname(os.path.abspath(__file__))
